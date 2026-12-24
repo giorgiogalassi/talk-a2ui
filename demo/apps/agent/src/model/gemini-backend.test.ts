@@ -15,6 +15,7 @@ type Step = 'tool' | 'text' | 'throw' | 'hang' | {tool: string};
 function fakeClient(script: Step[]) {
   let created = 0;
   const sent: unknown[] = [];
+  const configs: Record<string, unknown>[] = [];
   const client = {
     chats: {
       create: () => {
@@ -22,6 +23,7 @@ function fakeClient(script: Step[]) {
         return {
           sendMessageStream: async ({message, config}: {message: unknown; config?: {abortSignal?: AbortSignal}}) => {
             sent.push(message);
+            configs.push((config ?? {}) as Record<string, unknown>);
             const step = script.shift() ?? 'text';
             return (async function* () {
               if (step === 'throw') throw new Error('503 Service Unavailable');
@@ -42,7 +44,7 @@ function fakeClient(script: Step[]) {
       },
     },
   } as unknown as Pick<GoogleGenAI, 'chats'>;
-  return {client, created: () => created, sent};
+  return {client, created: () => created, sent, configs};
 }
 
 const input: TurnInput = {contextId: 'ctx', query: 'Show me the open tickets', profile: V0_9, systemPrompt: 'sys'};
@@ -58,6 +60,20 @@ function backend(client: Pick<GoogleGenAI, 'chats'>, callTimeoutMs = 1000) {
 }
 
 describe('GeminiBackend', () => {
+  // The SDK uses a per-message config INSTEAD of the chat's, so each call must carry it all.
+  it('sends the system prompt, the tool and the thinking level with every call', async () => {
+    const fake = fakeClient(['tool', 'text']);
+    const b = new GeminiBackend({apiKey: 't', modelName: 'm', assetsDir: process.cwd() + '/assets', client: fake.client});
+    await drain(b);
+    assert.equal(fake.configs.length, 2);
+    for (const config of fake.configs) {
+      assert.equal(config.systemInstruction, 'sys');
+      assert.ok(Array.isArray(config.tools) && config.tools.length === 1);
+      assert.ok(config.thinkingConfig);
+      assert.ok(config.abortSignal instanceof AbortSignal);
+    }
+  });
+
   it('keeps the chat after a turn that finishes', async () => {
     const fake = fakeClient(['tool', 'text', 'text']);
     const b = new GeminiBackend({apiKey: 't', modelName: 'm', assetsDir: process.cwd() + '/assets', client: fake.client});
