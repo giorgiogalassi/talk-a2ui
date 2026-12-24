@@ -1556,22 +1556,11 @@ rule: ['Questions', 'A2UI · AngularDay 2026']
   <div class="ta-hero">
     <FitText>Questions?</FitText>
   </div>
-  <div class="ta-promo">
-    <!-- TODO masterclass: replace the placeholder with <img src="/src/qr-masterclass.png" class="qr-code" alt="QR code to the masterclass sign-up" /> once the link exists -->
-    <div class="qr-placeholder" aria-hidden="true">QR<br>soon</div>
-    <div>
-      <b>Go deeper: the A2UI masterclass</b>
-      <span>Structured generative UI with Angular, a live deep dive into the code · online · December · sign up via the QR</span>
-    </div>
-  </div>
 </div>
 
 <!--
 Speaker notes:
-Open the Q&A with the masterclass in one sentence: "If you want to go through this
-code line by line, I'm running a live online masterclass in December: the QR stays
-up the whole Q&A."
-Then take questions.
+Take questions.
 The wrap-up is already done (previous slide). The MC manages the Q&A and its time;
 if someone needs longer, "find me after, I'm around all day."
 When the MC closes it: the thank-you slide (rate the talk, links).
