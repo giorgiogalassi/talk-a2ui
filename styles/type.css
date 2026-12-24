@@ -430,13 +430,6 @@ html.dark:has(.ta-deck) .talk-footer { color: #ada593; }
 .ta-qrs span { font-size: 0.85rem; line-height: 1.3; color: var(--ta-muted); }
 .ta-qrs span b { display: block; white-space: nowrap; color: var(--ta-ink); font-size: 1rem; font-weight: 650; }
 
-/* ---- Questions slide: masterclass sign-up strip, on screen for the whole Q&A ---- */
-.ta-promo { display: flex; align-items: center; gap: 1.1rem; border-top: 1px solid var(--ta-line); padding-top: 0.9rem; }
-.ta-promo b { display: block; font-family: 'Roboto Flex', Roboto, system-ui, sans-serif; font-size: 1.35rem; font-weight: 600; letter-spacing: -0.02em; }
-.ta-promo span { color: var(--ta-muted); font-size: 0.95rem; }
-.slidev-layout .ta-promo img.qr-code, .ta-promo .qr-placeholder { width: 5.4rem; height: 5.4rem; flex: none; margin: 0; background: #fff; padding: 0.25rem; border-radius: 4px; }
-.ta-promo .qr-placeholder { display: grid; place-items: center; text-align: center; font-size: 0.75rem; line-height: 1.2; color: var(--ta-muted); border: 1.5px dashed var(--ta-line); background: transparent; }
-
 /* ---- .dg-seq: the pipeline as one sequence diagram (2026-11-16): time runs down, requests
    go right, answers come back left. Mermaid's own lane lines replace the bordered lanes. ---- */
 .ta-deck .dg.dg-seq { justify-content: center; padding: 0.4rem 0.7rem; }
