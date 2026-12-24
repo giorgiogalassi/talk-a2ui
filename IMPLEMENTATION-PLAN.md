@@ -977,3 +977,11 @@ the Angular client.
   `demo/` (presenter panel); `app.ts`, `app.config.ts` and `catalog/` unchanged (the deck links
   them). Map in `demo/README.md` → "Find your way". Paths in docs and the data-flow map updated;
   no public link pointed at a moved file.
+- **2026-11-20** — Fix: the live model was getting no system prompt, no `get_tickets` tool and no
+  thinking level. `@google/genai`'s `chat.sendMessageStream` uses a per-message `config` *instead
+  of* the chat's (`params.config ?? this.config`), and the 2026-11-16 timeout passed
+  `config: {abortSignal}` per call. Gemini answered as a generic assistant, never called the tool,
+  and took ~16 s to its first token, past the 10 s stage timeout. `GeminiBackend` now sends the full
+  chat config with every call (`model.ts`), with a regression test. Measured after the fix: tool
+  call ~2 s, list turn ~6–8 s; a list turn can still pass 10 s, and the free-tier key hit `429`
+  quota after a few turns in a row.

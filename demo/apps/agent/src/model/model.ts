@@ -21,7 +21,14 @@ import fs from 'fs';
 import path from 'path';
 
 import type {AgentToRendererMessage} from '@a2ui/agent';
-import {Chat, FunctionCall, GoogleGenAI, PartListUnion, type ThinkingLevel} from '@google/genai';
+import {
+  Chat,
+  FunctionCall,
+  type GenerateContentConfig,
+  GoogleGenAI,
+  PartListUnion,
+  type ThinkingLevel,
+} from '@google/genai';
 
 import {readMessages, toResponseText} from '../catalog/examples.js';
 import {LruCache} from './lru-cache.js';
@@ -91,18 +98,16 @@ export class GeminiBackend implements ModelBackend {
     // mid-conversation starts a fresh chat.
     const level = this.options.thinkingLevel?.() ?? process.env.GEMINI_THINKING_LEVEL;
     const chatKey = `${contextId}:${profile.version}:${level ?? ''}`;
+    const chatConfig: GenerateContentConfig = {
+      systemInstruction: systemPrompt,
+      tools: [{functionDeclarations: [getTicketsDeclaration]}],
+      // Demo: the model thinks before its first token on every call; MINIMAL cut the time to
+      // the first UI token from ~10 s to ~3 s (README, "Latency"). GEMINI_THINKING_LEVEL
+      // overrides it (MINIMAL | LOW | MEDIUM | HIGH); DEFAULT leaves the model's own setting.
+      ...thinkingConfig(level),
+    };
     const chat = this.chats.getOrCreate(chatKey, () =>
-      this.client.chats.create({
-        model: this.options.modelName,
-        config: {
-          systemInstruction: systemPrompt,
-          tools: [{functionDeclarations: [getTicketsDeclaration]}],
-          // Demo: the model thinks before its first token on every call; MINIMAL cut the time to
-          // the first UI token from ~10 s to ~3 s (README, "Latency"). GEMINI_THINKING_LEVEL
-          // overrides it (MINIMAL | LOW | MEDIUM | HIGH); DEFAULT leaves the model's own setting.
-          ...thinkingConfig(level),
-        },
-      }),
+      this.client.chats.create({model: this.options.modelName, config: chatConfig}),
     );
 
     let input: PartListUnion = query;
@@ -127,7 +132,13 @@ export class GeminiBackend implements ModelBackend {
         const timer = setTimeout(() => abort.abort(), timeoutMs);
         const toolCalls: FunctionCall[] = [];
         try {
-          const responseStream = await chat.sendMessageStream({message: input, config: {abortSignal: abort.signal}});
+          const responseStream = await chat.sendMessageStream({
+            message: input,
+            // Demo: a per-message config REPLACES the chat's config in @google/genai (it is
+            // `params.config ?? this.config`, not a merge), so the system prompt, the tool and
+            // the thinking level must be repeated here, or the model gets none of them.
+            config: {...chatConfig, abortSignal: abort.signal},
+          });
           for await (const chunk of responseStream) {
             if (!first) first = Date.now();
             if (chunk.text) {
