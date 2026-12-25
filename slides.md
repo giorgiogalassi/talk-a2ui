@@ -43,7 +43,7 @@ Point at the QR once: questions can go in the AngularDay app during the talk,
 and the same app is where they rate it. Q&A is at the end.
 Let the title sit for a second before moving on.
 This is an Advanced-level talk, 40 minutes with a live demo: a live agent drives the dashboard
-(stub agent and recording ready as fallbacks).
+(stub agent ready as the fallback).
 Do not open with a broken React component or a horror-story HTML injection screenshot.
 That framing is wrong and the audience will know it immediately — no serious team ships
 raw LLM-generated HTML to production. Starting there feels like finding a problem for
@@ -1357,8 +1357,7 @@ screen.
    checked (it doesn't list the A2UI components as checked: their updates come
    through signals). Checked in Stub 2026-11-18; Live still to check.
 
-If the model is slow or down: switch to Stub in the panel and say so openly. The
-recording is the last resort (assets/angularday-a2ui-demo.mp4).
+If the model is slow or down: switch to Stub in the panel and say so openly.
 
 REHEARSAL NOTES (walk-through of 18 Nov, all 7 stages in Stub)
 Before: run `npm run demo:live` in YOUR terminal (the agent log is half the demo).
