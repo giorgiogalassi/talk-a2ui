@@ -1358,7 +1358,7 @@ screen.
    through signals). Checked in Stub 2026-11-18; Live still to check.
 
 If the model is slow or down: switch to Stub in the panel and say so openly. The
-recording is the last resort (~/Desktop/angularday-a2ui-demo.mp4).
+recording is the last resort (assets/angularday-a2ui-demo.mp4).
 
 REHEARSAL NOTES (walk-through of 18 Nov, all 7 stages in Stub)
 Before: run `npm run demo:live` in YOUR terminal (the agent log is half the demo).
